@@ -1,0 +1,116 @@
+# 코딩 컨벤션
+
+BBQ AI 상담 챗봇 프로젝트에서 코드를 작성할 때 지키는 규칙입니다.
+
+## 1. 네이밍
+
+| 대상 | 규칙 | 예시 |
+| --- | --- | --- |
+| 변수 | camelCase | `sessionId`, `faqList`, `topK` |
+| 함수 · 메서드 | camelCase, 동사로 시작 | `getFaqList()`, `answerQuestion()`, `createHandoff()` |
+| 클래스 · Pydantic 모델 · Enum | PascalCase | `ChatRequest`, `ResponseStage` |
+| 상수 | UPPER_SNAKE_CASE | `SAMPLE_FAQS`, `MAX_HISTORY_LENGTH` |
+| 모듈(파일) · 폴더 | snake_case | `faq_service.py`, `vector_store.py` |
+| 환경 변수 | UPPER_SNAKE_CASE | `LLM_API_KEY`, `RAG_TOP_K` |
+| 테스트 함수 | `test` + camelCase | `testHealthReturnsOk()` |
+
+- 파이썬 기본 관례(PEP 8)는 snake_case이지만, **이 프로젝트는 변수·함수에 camelCase를 사용**합니다.
+  API의 JSON 필드도 camelCase이므로 스키마 필드와 응답 키가 같아집니다.
+- 파일·폴더는 import 경로가 되므로 snake_case를 유지합니다.
+- 설정 값은 `config.py`에서 `Field(validation_alias="ENV_NAME")`로 환경 변수와 camelCase 필드를 연결합니다.
+
+### 함수 이름 동사
+
+| 동사 | 의미 |
+| --- | --- |
+| `get` | 조회 (`getFaqList`) |
+| `create` | 생성 (`createHandoff`) |
+| `update` / `delete` | 수정 / 삭제 |
+| `search` | 검색 (`searchDocuments`) |
+| `build` | 조립 (`buildPrompt`) |
+| `is` / `has` | 불리언 반환 (`isResolved`, `hasSources`) |
+
+## 2. 폴더 구조
+
+```
+BBQ_Clone_Coding/
+├── app/
+│   ├── main.py            # FastAPI 앱 생성 (createApp)
+│   ├── api/
+│   │   ├── router.py      # 라우터 모음
+│   │   └── routes/        # 엔드포인트 (요청 받기 · 응답 반환만)
+│   │       ├── health.py
+│   │       └── chat.py
+│   ├── core/
+│   │   └── config.py      # 환경 변수 · 설정
+│   ├── schemas/           # Pydantic 요청/응답 모델
+│   │   └── chat.py
+│   └── services/          # 비즈니스 로직
+│       ├── faq_service.py      # 1단계: FAQ 키워드 답변
+│       ├── rag_service.py      # 2단계: 문서 검색 + LLM 답변
+│       └── handoff_service.py  # 3단계: 상담원 연결
+├── data/
+│   └── docs/              # RAG에 쓰는 원본 문서 (메뉴 · 알레르기 · 배달 FAQ 등)
+├── docs/                  # 프로젝트 문서 (컨벤션 등)
+├── tests/                 # pytest 테스트 (app 구조를 따라감)
+├── .env.example
+├── requirements.txt
+└── requirements-dev.txt
+```
+
+### 계층 규칙
+
+- **routes**: 요청을 받아 service를 호출하고 결과를 반환합니다. 로직을 넣지 않습니다.
+- **services**: 실제 로직을 담당합니다. 외부 API(LLM, Vector DB) 호출도 여기서 합니다.
+- **schemas**: 입출력 데이터 형태만 정의합니다.
+- 의존 방향은 `routes → services → schemas` 한 방향입니다. service가 route를 import하지 않습니다.
+- 새 기능은 `schemas` → `services` → `routes` → `tests` 순서로 추가합니다.
+
+## 3. 코드 스타일
+
+- 포매터·린터는 **Ruff**를 사용합니다. 한 줄은 최대 120자입니다.
+  ```bash
+  ruff format .
+  ruff check . --fix
+  ```
+- 함수의 인자와 반환값에는 **타입 힌트**를 꼭 씁니다.
+- import 순서: 표준 라이브러리 → 외부 패키지 → `app` 내부 모듈 (Ruff가 자동 정렬)
+- 문자열은 큰따옴표(`"`)를 사용합니다.
+- 주석과 docstring은 한국어로 작성합니다. 아직 구현하지 않은 부분은 `# TODO: 설명`으로 남깁니다.
+- API 키 같은 비밀 값은 코드에 하드코딩하지 않고 `.env`에 둡니다. `.env`는 커밋하지 않습니다.
+
+## 4. API 규칙
+
+- 모든 API는 `/api` 아래에 둡니다. (`/api/health`, `/api/chat/...`)
+- URL은 소문자와 하이픈(`-`)을 사용하고, JSON 필드는 camelCase를 사용합니다.
+- 요청·응답은 반드시 `schemas`의 Pydantic 모델로 정의합니다.
+- 에러는 `HTTPException`과 알맞은 상태 코드로 반환합니다. (400 잘못된 요청, 404 없음, 501 미구현)
+
+## 5. Git 컨벤션
+
+### 브랜치 전략
+
+- `main`: 항상 실행 가능한 상태로 유지합니다.
+- 작업 브랜치는 `타입/이슈번호-작업내용` 형식으로 만듭니다.
+  - 예: `feature/2-faq`, `feature/3-rag`, `fix/5-handoff-error`
+- 작업이 끝나면 PR을 올려 `main`에 병합합니다.
+
+### 커밋 메시지
+
+`타입/이슈번호: 작업 내용` 형식으로 작성합니다.
+
+```
+chore/1: 프로젝트 초기 세팅
+feature/2: FAQ 키워드 답변 구현
+fix/5: 상담원 연결 시 세션 누락 수정
+```
+
+| 타입 | 용도 |
+| --- | --- |
+| `feature` | 새 기능 |
+| `fix` | 버그 수정 |
+| `refactor` | 동작 변화 없는 코드 개선 |
+| `style` | 포매팅, UI 스타일 |
+| `docs` | 문서 수정 |
+| `test` | 테스트 추가 · 수정 |
+| `chore` | 설정, 패키지, 빌드 등 기타 작업 |

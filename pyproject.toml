@@ -1,0 +1,19 @@
+[project]
+name = "bbq-ai-chatbot"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_functions = ["test*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+# 팀 컨벤션상 변수·함수명을 camelCase로 쓰므로 pep8-naming(N) 규칙은 켜지 않는다.
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.format]
+quote-style = "double"
