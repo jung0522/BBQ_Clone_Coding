@@ -1,0 +1,7 @@
+{
+  "note": "테스트용 데이터",
+  "menus": [
+    {"category": "치킨", "name": "테스트치킨", "price": 20000, "weight": "10호", "origin": "닭고기 국내산", "calorie": 250, "allergy": "밀, 대두", "feature": "테스트용 메뉴", "tags": ["후라이드"]}
+  ],
+  "partOptions": {"menu": "테스트치킨", "options": [{"name": "순살 변경", "addPrice": 2000}]}
+}

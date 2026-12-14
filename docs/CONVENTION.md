@@ -35,26 +35,37 @@ BBQ AI 상담 챗봇 프로젝트에서 코드를 작성할 때 지키는 규칙
 ```
 BBQ_Clone_Coding/
 ├── app/
-│   ├── main.py            # FastAPI 앱 생성 (createApp)
+│   ├── main.py            # FastAPI 앱 생성 (createApp), 시작 시 임베딩, 정적 파일 제공
 │   ├── api/
 │   │   ├── router.py      # 라우터 모음
 │   │   └── routes/        # 엔드포인트 (요청 받기 · 응답 반환만)
 │   │       ├── health.py
-│   │       └── chat.py
+│   │       ├── chat.py    # FAQ 고정 답변 · 직접 질문하기(RAG)
+│   │       ├── inquiry.py # 1:1 문의하기
+│   │       └── rag.py     # 임베딩 상태 · 재임베딩
 │   ├── core/
 │   │   ├── config.py      # 환경 변수 · 설정
 │   │   └── swagger.py     # Swagger(API 문서) 설정
 │   ├── schemas/           # Pydantic 요청/응답 모델
 │   │   ├── chat.py
+│   │   ├── inquiry.py
 │   │   └── common.py      # 공통 스키마 (에러 응답 등)
 │   └── services/          # 비즈니스 로직
-│       ├── faq_service.py      # 1단계: FAQ 키워드 답변
-│       ├── rag_service.py      # 2단계: 문서 검색 + LLM 답변
-│       └── handoff_service.py  # 3단계: 상담원 연결
-├── data/
-│   └── docs/              # RAG에 쓰는 원본 문서 (메뉴 · 알레르기 · 배달 FAQ 등)
-├── docs/                  # 프로젝트 문서 (컨벤션 등)
-├── tests/                 # pytest 테스트 (app 구조를 따라감)
+│       ├── faq_service.py        # 1단계: FAQ 키워드 고정 답변
+│       ├── rag_service.py        # 2단계: 문서 검색 + LLM 답변
+│       ├── inquiry_service.py    # 3단계: 1:1 문의 (SQLite · 이미지 저장)
+│       ├── embedding_service.py  # Hugging Face 임베딩 모델
+│       ├── vector_store.py       # Chroma DB 저장 · 검색
+│       ├── document_loader.py    # 문서 → 청크 분할
+│       ├── ingest_service.py     # 청크 임베딩 → Chroma 적재
+│       └── llm_client.py         # OpenAI API 호출
+├── frontend/              # 채팅 화면 (HTML · CSS · JS 모듈, 서버 루트 / 에서 제공)
+│   ├── index.html
+│   ├── css/style.css
+│   └── js/                # app.js(시작) · chat.js · inquiry.js · api.js · dom.js
+├── data/                  # 로컬 전용 데이터 (GitHub에 올리지 않음, docs/DATA.md 참고)
+├── docs/                  # 프로젝트 문서 (컨벤션, 데이터 형식)
+├── tests/                 # pytest 테스트 (fixtures/에 테스트용 데이터)
 ├── .env.example
 ├── requirements.txt
 └── requirements-dev.txt
@@ -67,6 +78,15 @@ BBQ_Clone_Coding/
 - **schemas**: 입출력 데이터 형태만 정의합니다.
 - 의존 방향은 `routes → services → schemas` 한 방향입니다. service가 route를 import하지 않습니다.
 - 새 기능은 `schemas` → `services` → `routes` → `tests` 순서로 추가합니다.
+- 외부 서비스(임베딩 모델, Chroma, OpenAI)는 각각 전용 모듈(`embedding_service`, `vector_store`, `llm_client`)로만 호출합니다.
+  테스트에서는 이 모듈의 함수를 가짜 함수로 바꿔 네트워크 없이 검사합니다.
+
+### 프런트엔드 규칙
+
+- 변수·함수는 camelCase, 파일은 소문자(`chat.js`)로 작성하고 ES 모듈(`import`/`export`)을 사용합니다.
+- API 호출은 `api.js`에만 둡니다.
+- 사용자 입력이나 AI 답변은 `innerHTML`이 아닌 `textContent`로 넣습니다. (`dom.js`의 `createElement` 사용)
+- 색상·간격은 `style.css`의 CSS 변수(`--color-brand` 등)를 사용합니다.
 
 ## 3. 코드 스타일
 
@@ -80,6 +100,7 @@ BBQ_Clone_Coding/
 - 문자열은 큰따옴표(`"`)를 사용합니다.
 - 주석과 docstring은 한국어로 작성합니다. 아직 구현하지 않은 부분은 `# TODO: 설명`으로 남깁니다.
 - API 키 같은 비밀 값은 코드에 하드코딩하지 않고 `.env`에 둡니다. `.env`는 커밋하지 않습니다.
+- `data/` 폴더(임베딩 문서, DB, 업로드 이미지)는 커밋하지 않습니다. 형식은 `docs/DATA.md`를 참고합니다.
 
 ## 4. API 규칙
 

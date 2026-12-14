@@ -5,51 +5,70 @@ Field의 description·examples는 Swagger 문서에 그대로 표시된다.
 """
 
 from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
 
 class ResponseStage(StrEnum):
-    """단계형 응답 구조: FAQ → RAG → 상담원."""
+    """단계형 응답 구조: FAQ → RAG → 1:1 문의."""
 
     FAQ = "faq"
     RAG = "rag"
-    AGENT = "agent"
+    INQUIRY = "inquiry"
 
 
 class FaqItem(BaseModel):
-    faqId: str = Field(..., description="FAQ ID", examples=["faq-001"])
-    keyword: str = Field(..., description="FAQ 키워드 (버튼에 표시)", examples=["영업시간"])
-    question: str = Field(..., description="대표 질문", examples=["매장 영업시간이 어떻게 되나요?"])
+    faqId: str = Field(..., description="FAQ ID", examples=["delivery-02"])
+    keyword: str = Field(..., description="FAQ 키워드 (버튼에 표시)", examples=["배달 지연"])
+    question: str = Field(..., description="대표 질문", examples=["배달이 늦어지고 있어요."])
     answer: str = Field(
-        ..., description="즉시 답변", examples=["매장마다 다릅니다. BBQ앱의 매장 찾기에서 확인해 주세요."]
+        ..., description="고정 답변", examples=["배달 시간은 날씨나 매장 사정에 따라 늦어질 수 있어요."]
     )
+
+
+class FaqCategory(BaseModel):
+    categoryId: str = Field(..., description="FAQ 유형 ID", examples=["delivery"])
+    name: str = Field(..., description="FAQ 유형 이름", examples=["배달 문의"])
+    icon: str = Field(default="", description="버튼 아이콘(이모지)", examples=["🛵"])
+    items: list[FaqItem] = Field(default_factory=list, description="유형에 속한 키워드 목록")
+
+
+class ChatHistoryMessage(BaseModel):
+    role: Literal["user", "assistant"] = Field(..., description="말한 사람", examples=["user"])
+    content: str = Field(..., description="메시지 내용", examples=["양념치킨 추천해 줘"])
 
 
 class ChatRequest(BaseModel):
     sessionId: str = Field(..., description="대화 세션 ID", examples=["session-1234"])
     message: str = Field(
-        ..., min_length=1, description="사용자 질문", examples=["황금올리브 치킨에 알레르기 유발 성분이 있나요?"]
+        ..., min_length=1, max_length=500, description="사용자 질문", examples=["맵지 않은 순살 치킨 추천해 줘"]
     )
+    history: list[ChatHistoryMessage] = Field(
+        default_factory=list, max_length=20, description="직전 대화 (최근 순서대로, 선택)"
+    )
+
+
+class SourceItem(BaseModel):
+    title: str = Field(..., description="근거 문서 제목", examples=["메뉴 정보"])
+    source: str = Field(..., description="근거 파일 이름", examples=["menu.json"])
+    score: float = Field(..., description="질문과의 유사도 (0~1)", examples=[0.62])
 
 
 class ChatResponse(BaseModel):
     sessionId: str = Field(..., description="대화 세션 ID", examples=["session-1234"])
-    stage: ResponseStage = Field(..., description="답변한 단계 (faq · rag · agent)", examples=[ResponseStage.RAG])
+    stage: ResponseStage = Field(..., description="답변한 단계 (faq · rag · inquiry)", examples=[ResponseStage.RAG])
     answer: str = Field(
         ...,
         description="챗봇 답변",
-        examples=["메뉴별 알레르기 유발 성분은 BBQ앱 메뉴 상세의 원산지·알레르기 정보에서 확인할 수 있습니다."],
+        examples=["맵지 않은 순살 메뉴로는 황금올리브치킨™속안심(19,000원)을 추천해요."],
     )
-    sources: list[str] = Field(default_factory=list, description="RAG 답변 근거 문서", examples=[["allergy_info.md"]])
+    sources: list[SourceItem] = Field(default_factory=list, description="RAG 답변 근거 문서")
+    needsInquiry: bool = Field(default=False, description="답을 찾지 못해 1:1 문의를 권하는지 여부")
 
 
-class HandoffRequest(BaseModel):
-    sessionId: str = Field(..., description="대화 세션 ID", examples=["session-1234"])
-    reason: str | None = Field(default=None, description="상담원 연결 사유", examples=["배달 지연 보상 문의"])
-
-
-class HandoffResponse(BaseModel):
-    sessionId: str = Field(..., description="대화 세션 ID", examples=["session-1234"])
-    ticketId: str = Field(..., description="상담 접수 번호", examples=["ticket-0001"])
-    message: str = Field(..., description="안내 메시지", examples=["상담원에게 대화 내용을 전달했습니다."])
+class RagStatusResponse(BaseModel):
+    embeddingModel: str = Field(..., description="Hugging Face 임베딩 모델", examples=["jhgan/ko-sroberta-multitask"])
+    chunkCount: int = Field(..., description="Chroma DB에 저장된 청크 수", examples=[52])
+    llmModel: str = Field(..., description="OpenAI 모델", examples=["gpt-4o-mini"])
+    isLlmConfigured: bool = Field(..., description="OPENAI_API_KEY 설정 여부")

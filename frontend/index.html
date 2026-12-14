@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#E31937" />
+    <title>BBQ 챗봇 상담</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <!-- 채팅 화면 -->
+      <section class="screen chat-screen" id="chatScreen">
+        <header class="top-bar">
+          <span class="brand-mark" aria-hidden="true">BBQ</span>
+          <h1 class="top-bar__title">챗봇 상담</h1>
+          <button class="icon-button" id="restartButton" type="button" aria-label="처음으로">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path
+                d="M4 12a8 8 0 1 0 2.34-5.66M4 4v4h4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </header>
+
+        <main class="chat-body" id="chatBody" aria-live="polite"></main>
+
+        <form class="chat-input" id="chatForm" autocomplete="off">
+          <textarea
+            id="chatInput"
+            rows="1"
+            maxlength="500"
+            placeholder="궁금한 내용을 직접 입력해 보세요"
+            aria-label="질문 입력"
+          ></textarea>
+          <button class="send-button" id="sendButton" type="submit" aria-label="보내기" disabled>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path d="M3 11.5 21 3l-8.5 18-2-7.5L3 11.5Z" fill="currentColor" />
+            </svg>
+          </button>
+        </form>
+      </section>
+
+      <!-- 문의하기: 문의 내역 -->
+      <section class="screen sub-screen" id="inquiryListScreen" hidden>
+        <header class="top-bar">
+          <button class="icon-button" type="button" data-action="back" aria-label="뒤로">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <h1 class="top-bar__title">문의하기</h1>
+          <span class="top-bar__spacer"></span>
+        </header>
+        <nav class="tab-bar">
+          <span class="tab-bar__item is-active">문의내역</span>
+        </nav>
+        <main class="sub-body">
+          <ul class="inquiry-list" id="inquiryList"></ul>
+          <div class="empty-state" id="inquiryEmpty" hidden>
+            <div class="empty-state__icon" aria-hidden="true">📝</div>
+            <p class="empty-state__title">문의 내역이 없어요</p>
+            <p class="empty-state__text">궁금한 점이나 불편한 점을 남겨 주시면<br />빠르게 답변드릴게요.</p>
+          </div>
+        </main>
+        <footer class="bottom-action">
+          <button class="primary-button" type="button" id="openWriteButton">글쓰기</button>
+        </footer>
+      </section>
+
+      <!-- 문의하기: 글쓰기 -->
+      <section class="screen sub-screen" id="inquiryWriteScreen" hidden>
+        <header class="top-bar">
+          <button class="icon-button" type="button" data-action="back" aria-label="뒤로">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <h1 class="top-bar__title">문의 작성</h1>
+          <span class="top-bar__spacer"></span>
+        </header>
+        <form class="sub-body inquiry-form" id="inquiryForm" novalidate>
+          <label class="field">
+            <span class="field__label">문의 유형 <em>*</em></span>
+            <span class="select-wrap">
+              <select id="inquiryTypeSelect" name="inquiryType" required>
+                <option value="" disabled selected>문의 유형을 선택해 주세요</option>
+              </select>
+            </span>
+          </label>
+
+          <label class="field">
+            <span class="field__label">제목 <em>*</em></span>
+            <input id="inquiryTitleInput" name="title" maxlength="50" placeholder="제목을 입력해 주세요" required />
+          </label>
+
+          <label class="field">
+            <span class="field__label">문의 내용 <em>*</em></span>
+            <textarea
+              id="inquiryContentInput"
+              name="content"
+              maxlength="1000"
+              rows="7"
+              placeholder="주문 매장, 주문 일시 등을 함께 적어 주시면 더 빠르게 확인할 수 있어요."
+              required
+            ></textarea>
+            <span class="field__counter"><span id="contentCounter">0</span>/1000</span>
+          </label>
+
+          <div class="field">
+            <span class="field__label">사진 첨부 <small>(선택, 1장 · 5MB 이하)</small></span>
+            <div class="photo-row">
+              <label class="photo-picker" id="photoPicker">
+                <input type="file" id="inquiryImageInput" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
+                <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+                  <path
+                    d="M4 8h3l2-3h6l2 3h3v11H4V8Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linejoin="round"
+                  />
+                  <circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6" />
+                </svg>
+                <span id="photoCount">0/1</span>
+              </label>
+              <div class="photo-preview" id="photoPreview" hidden>
+                <img id="photoPreviewImage" alt="첨부한 사진 미리보기" />
+                <button type="button" class="photo-preview__remove" id="photoRemoveButton" aria-label="사진 삭제">
+                  ×
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <ul class="notice-list">
+            <li>접수된 문의는 순서대로 확인 후 답변드려요.</li>
+            <li>주문 취소·배달 지연처럼 급한 건은 고객센터(1588-9282)로 연락해 주세요.</li>
+            <li>개인정보(전화번호, 주소 등)는 내용에 적지 않도록 주의해 주세요.</li>
+          </ul>
+        </form>
+        <footer class="bottom-action">
+          <button class="primary-button" type="submit" form="inquiryForm" id="submitInquiryButton" disabled>
+            등록하기
+          </button>
+        </footer>
+      </section>
+
+      <!-- 문의하기: 상세 -->
+      <section class="screen sub-screen" id="inquiryDetailScreen" hidden>
+        <header class="top-bar">
+          <button class="icon-button" type="button" data-action="back" aria-label="뒤로">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <h1 class="top-bar__title">문의 상세</h1>
+          <span class="top-bar__spacer"></span>
+        </header>
+        <main class="sub-body" id="inquiryDetail"></main>
+      </section>
+
+      <div class="toast" id="toast" role="status" hidden></div>
+    </div>
+
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

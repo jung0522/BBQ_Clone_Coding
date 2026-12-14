@@ -12,17 +12,17 @@ def testSwaggerUiIsServed() -> None:
     assert "swagger-ui" in response.text
 
 
-def testRootRedirectsToDocs() -> None:
-    response = client.get("/", follow_redirects=False)
+def testRootServesChatPage() -> None:
+    response = client.get("/")
 
-    assert response.status_code == 307
-    assert response.headers["location"] == "/docs"
+    assert response.status_code == 200
+    assert "BBQ 챗봇 상담" in response.text
 
 
-def testOpenApiHasTagsAndChatPaths() -> None:
+def testOpenApiHasAllTags() -> None:
     openApi = client.get("/openapi.json").json()
     tagNames = [tag["name"] for tag in openApi["tags"]]
 
-    assert tagNames == ["health", "chat"]
+    assert tagNames == ["health", "chat", "inquiry", "rag"]
     assert "/api/chat/ask" in openApi["paths"]
-    assert "501" in openApi["paths"]["/api/chat/ask"]["post"]["responses"]
+    assert "/api/inquiries" in openApi["paths"]
