@@ -13,7 +13,7 @@ from fastapi import HTTPException, status
 from app.core.config import settings
 from app.schemas.chat import ChatRequest, ChatResponse, ResponseStage, SourceItem
 from app.services import embedding_service, llm_client, vector_store
-from app.services.document_loader import normalizeMenuName
+from app.services.menu_matcher import normalizeMenuName
 from app.services.vector_store import SearchResult
 
 logger = logging.getLogger(__name__)

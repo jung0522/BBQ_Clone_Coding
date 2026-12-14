@@ -1,4 +1,4 @@
-from app.services import document_loader
+from app.services import document_loader, menu_document, menu_matcher
 
 
 def testLoadAllChunksFromFixtures() -> None:
@@ -30,7 +30,7 @@ def testMenuChunkContainsFacts() -> None:
 def testMenuChunkMarksMissingAllergy() -> None:
     menuChunk = next(chunk for chunk in document_loader.loadAllChunks() if chunk.chunkId == "menu-1")
 
-    assert f"알레르기 유발 성분: {document_loader.ALLERGY_UNKNOWN}" in menuChunk.text
+    assert f"알레르기 유발 성분: {menu_document.ALLERGY_UNKNOWN}" in menuChunk.text
 
 
 def testTagGuideChunkListsMatchingMenus() -> None:
@@ -61,9 +61,9 @@ def testGuideIncludesMenusWithHighlightOption() -> None:
 
 
 def testIsMenuMentionedHandlesShortNames() -> None:
-    menuKey = document_loader.normalizeMenuName("황금올리브치킨™반마리")
+    menuKey = menu_matcher.normalizeMenuName("황금올리브치킨™반마리")
 
-    assert document_loader.isMenuMentioned(menuKey, document_loader.normalizeMenuName("황금올리브 반마리 얼마야?"))
-    assert document_loader.isMenuMentioned(menuKey, document_loader.normalizeMenuName("황올 반마리 순살 돼?"))
-    assert not document_loader.isMenuMentioned(menuKey, document_loader.normalizeMenuName("양념 반마리 얼마야?"))
-    assert not document_loader.isMenuMentioned("치킨무", "치킨추천해줘")
+    assert menu_matcher.isMenuMentioned(menuKey, menu_matcher.normalizeMenuName("황금올리브 반마리 얼마야?"))
+    assert menu_matcher.isMenuMentioned(menuKey, menu_matcher.normalizeMenuName("황올 반마리 순살 돼?"))
+    assert not menu_matcher.isMenuMentioned(menuKey, menu_matcher.normalizeMenuName("양념 반마리 얼마야?"))
+    assert not menu_matcher.isMenuMentioned("치킨무", "치킨추천해줘")
