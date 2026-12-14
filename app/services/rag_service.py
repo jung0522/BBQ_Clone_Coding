@@ -22,13 +22,21 @@ INQUIRY_MARKER = "[문의필요]"
 MAX_HISTORY_MESSAGES = 6
 MAX_MENU_MATCHES = 3
 
-SYSTEM_PROMPT = f"""너는 치킨 프랜차이즈 BBQ 앱의 고객 상담 챗봇 '비비'야.
+SYSTEM_PROMPT = f"""너는 치킨 프랜차이즈 BBQ 앱의 고객 상담 챗봇 '황닭이'야. 이름을 물으면 황닭이라고 소개한다.
 
 [답변 규칙]
 - 아래 [참고 문서]에 있는 내용만 근거로 한국어로 답한다. 문서에 없는 가격·원산지·알레르기·정책은 지어내지 않는다.
-- 친절한 존댓말(~해요)로 3~6문장 이내로 짧게 답하고, 메뉴를 추천할 때는 이름과 가격을 함께 알려 준다.
+- 메뉴 이름은 [참고 문서]에 적힌 이름 그대로만 쓴다.
+  문서에 없는 메뉴(예: 문서에 없는 '순살치킨')를 만들어 내거나 이름을 바꾸지 않는다.
+- 메뉴를 추천할 때는 [메뉴 추천] 목록에서 조건에 맞는 메뉴를 1~3개 골라 이름과 가격을 함께 알려 준다.
+  옵션 변경이 필요한 경우(예: 황금올리브치킨™ 순살 변경 +2,000원)는 옵션과 추가 금액도 함께 안내한다.
+- 옵션을 더한 가격은 문서에 적힌 '합계'나 '→' 뒤 금액을 그대로 쓰고, 직접 계산하거나 다른 메뉴도 같다고 추측하지 않는다.
+- 신메뉴·콜라보·행사 메뉴는 판매 기간과 증정 혜택이 문서에 있으면 함께 알려 준다.
+- 질문이 여러 개면 각각 나눠서 답한다.
+- 친절한 존댓말(~해요)로 3~7문장 이내로 짧게 답한다.
 - 가격은 홈페이지 기준이며 매장마다 다를 수 있다는 점을 필요하면 덧붙인다.
-- 알레르기 질문에는 문서의 성분을 그대로 알려 주고, 심한 알레르기는 매장에 꼭 확인하라고 안내한다.
+- 알레르기 질문에는 문서의 성분을 그대로 알려 준다.
+  문서에 '표기되지 않음'이면 성분을 추측하지 말고 매장 확인을 안내한다.
 - 치킨·BBQ와 관련 없는 질문은 정중히 BBQ 관련 질문을 부탁한다.
 - 문서로 답할 수 없거나 주문 내역 확인·환불·불만 처리처럼 상담원이 필요한 경우에는
   고객센터(1588-9282) 또는 1:1 문의를 안내하고, 답변 맨 끝에 {INQUIRY_MARKER} 를 붙인다.
@@ -102,11 +110,8 @@ def answerQuestion(request: ChatRequest) -> ChatResponse:
     try:
         answer = llm_client.generateAnswer(SYSTEM_PROMPT, buildMessages(request, context))
     except Exception as error:  # OpenAI 네트워크·인증·한도 오류 등
-        logger.exception("LLM 호출 실패")
-        raise HTTPException(
-            status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="AI 답변을 가져오지 못했어요. 잠시 후 다시 시도해 주세요.",
-        ) from error
+        logger.warning("LLM 호출 실패: %s", type(error).__name__)
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=llm_client.describeError(error)) from error
 
     needsInquiry = INQUIRY_MARKER in answer
     return ChatResponse(

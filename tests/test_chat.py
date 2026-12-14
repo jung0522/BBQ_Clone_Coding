@@ -112,3 +112,18 @@ def testMenuNameMatchComesFirstWithoutDuplicates(
 
     assert receivedQuestions == ["뿜치킹알레르기알려줘"]
     assert [result.chunkId for result in results] == ["menu-9", "faq-1"]
+
+
+def testLlmErrorReturns502WithMessage(fakeSearch: list[SearchResult], monkeypatch: pytest.MonkeyPatch) -> None:
+    fakeSearch.append(SAMPLE_RESULT)
+
+    def failingGenerateAnswer(systemPrompt: str, messages: list[dict[str, str]]) -> str:
+        raise RuntimeError("network down")
+
+    monkeypatch.setattr(llm_client, "isLlmConfigured", lambda: True)
+    monkeypatch.setattr(llm_client, "generateAnswer", failingGenerateAnswer)
+
+    response = client.post("/api/chat/ask", json={"sessionId": "test-session", "message": "테스트치킨 얼마야?"})
+
+    assert response.status_code == 502
+    assert response.json()["detail"] == "AI 답변을 가져오지 못했어요. 잠시 후 다시 시도해 주세요."

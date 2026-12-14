@@ -2,7 +2,7 @@
 import { askQuestion, getFaqCategories } from "./api.js";
 import { createElement, formatTime, showToast } from "./dom.js";
 
-const BOT_NAME = "BBQ 챗봇";
+const BOT_NAME = "황닭이";
 const MAX_HISTORY = 6;
 
 const chatBody = document.getElementById("chatBody");
@@ -101,7 +101,7 @@ function createCategoryGrid() {
 
 export function showWelcome() {
   const card = createElement("div", { className: "card" }, [
-    createElement("p", { className: "card__title", text: "안녕하세요! BBQ 챗봇이에요 🍗" }),
+    createElement("p", { className: "card__title", text: "안녕하세요! BBQ 상담 챗봇 황닭이예요 🍗" }),
     createElement("p", {
       className: "card__text",
       text: "궁금한 내용을 아래에서 골라 주세요.\n원하는 답이 없으면 직접 질문하거나 1:1 문의를 남길 수 있어요.",
@@ -168,7 +168,7 @@ function showFaqAnswer(item) {
 function startDirectQuestion() {
   appendUserMessage("직접 질문하기");
   appendBotMessage(
-    createBubble("궁금한 내용을 아래 입력창에 자유롭게 적어 주세요.\n예) 맵지 않은 순살 메뉴 추천해 줘, 뿜치킹 알레르기 성분 알려 줘"),
+    createBubble("궁금한 내용을 아래 입력창에 자유롭게 적어 주세요.\n예) 맵지 않은 순살 메뉴 추천해 줘, 쏘이뿜 알레르기 성분 알려줘"),
   );
   chatForm.classList.add("is-highlighted");
   chatInput.focus();

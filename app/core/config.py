@@ -39,7 +39,7 @@ class Settings(BaseSettings):
     docsPath: str = Field(default="./data/docs", validation_alias="DOCS_PATH")
     chromaPath: str = Field(default="./data/chroma", validation_alias="CHROMA_PATH")
     chromaCollection: str = Field(default="bbq_docs", validation_alias="CHROMA_COLLECTION")
-    ragTopK: int = Field(default=4, validation_alias="RAG_TOP_K")
+    ragTopK: int = Field(default=6, validation_alias="RAG_TOP_K")
     ragMinScore: float = Field(default=0.3, validation_alias="RAG_MIN_SCORE")
 
     # 문의하기

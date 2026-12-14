@@ -8,6 +8,7 @@ from functools import lru_cache
 from typing import TYPE_CHECKING
 
 from app.core.config import settings
+from app.services.document_loader import isMenuMentioned
 
 if TYPE_CHECKING:
     from chromadb.api import ClientAPI
@@ -69,7 +70,7 @@ def findMenuChunks(normalizedQuestion: str) -> list[SearchResult]:
         menuChunks["ids"], menuChunks["documents"], menuChunks["metadatas"], strict=True
     ):
         menuKey = str(metadata.get("menuKey", ""))
-        if menuKey and menuKey in normalizedQuestion:
+        if menuKey and isMenuMentioned(menuKey, normalizedQuestion):
             result = SearchResult(
                 chunkId=chunkId,
                 text=text,
