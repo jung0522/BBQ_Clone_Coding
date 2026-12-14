@@ -42,9 +42,11 @@ BBQ_Clone_Coding/
 │   │       ├── health.py
 │   │       └── chat.py
 │   ├── core/
-│   │   └── config.py      # 환경 변수 · 설정
+│   │   ├── config.py      # 환경 변수 · 설정
+│   │   └── swagger.py     # Swagger(API 문서) 설정
 │   ├── schemas/           # Pydantic 요청/응답 모델
-│   │   └── chat.py
+│   │   ├── chat.py
+│   │   └── common.py      # 공통 스키마 (에러 응답 등)
 │   └── services/          # 비즈니스 로직
 │       ├── faq_service.py      # 1단계: FAQ 키워드 답변
 │       ├── rag_service.py      # 2단계: 문서 검색 + LLM 답변
@@ -85,6 +87,16 @@ BBQ_Clone_Coding/
 - URL은 소문자와 하이픈(`-`)을 사용하고, JSON 필드는 camelCase를 사용합니다.
 - 요청·응답은 반드시 `schemas`의 Pydantic 모델로 정의합니다.
 - 에러는 `HTTPException`과 알맞은 상태 코드로 반환합니다. (400 잘못된 요청, 404 없음, 501 미구현)
+
+### Swagger 문서 작성 규칙
+
+- 서버 실행 후 http://localhost:8000/docs 에서 확인합니다. (ReDoc: `/redoc`, 루트 `/`는 `/docs`로 이동)
+- 문서 공통 설정(제목, 설명, 태그, UI 옵션)은 `app/core/swagger.py`에서만 수정합니다.
+- 엔드포인트마다 `summary`(한 줄 제목)와 docstring(상세 설명)을 작성합니다.
+- 라우터는 `router.py`에서 `tags`를 지정하고, 새 태그는 `OPENAPI_TAGS`에 설명과 함께 추가합니다.
+- 스키마 필드에는 `Field(description=..., examples=[...])`를 작성해 Swagger에서 예시 값이 보이게 합니다.
+- 성공 외 응답은 `responses=`로 문서화합니다. (예: 미구현 API는 `NOT_IMPLEMENTED_RESPONSE`)
+- 운영 환경에서는 `.env`에 `SWAGGER_ENABLED=false`를 설정해 문서를 비공개로 합니다.
 
 ## 5. Git 컨벤션
 
