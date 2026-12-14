@@ -28,5 +28,3 @@ venv/
 .DS_Store
 Thumbs.db
 
-# 로컬 전용 문서 (GitHub에 올리지 않음)
-README.md

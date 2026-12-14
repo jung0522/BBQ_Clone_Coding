@@ -8,7 +8,7 @@ from functools import lru_cache
 from typing import TYPE_CHECKING
 
 from app.core.config import settings
-from app.services.document_loader import isMenuMentioned
+from app.services.menu_matcher import isMenuMentioned
 
 if TYPE_CHECKING:
     from chromadb.api import ClientAPI
