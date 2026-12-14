@@ -22,7 +22,7 @@ class IndexResult:
     isRebuilt: bool
 
 
-INDEX_VERSION = "2"  # 청크 형식(메타데이터 등)이 바뀌면 올려서 다시 임베딩하게 한다.
+INDEX_VERSION = "3"  # 청크 형식(메타데이터 등)이 바뀌면 올려서 다시 임베딩하게 한다.
 
 
 def computeFingerprint() -> str:

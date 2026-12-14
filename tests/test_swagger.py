@@ -16,7 +16,7 @@ def testRootServesChatPage() -> None:
     response = client.get("/")
 
     assert response.status_code == 200
-    assert "BBQ 챗봇 상담" in response.text
+    assert "황닭이" in response.text
 
 
 def testOpenApiHasAllTags() -> None:

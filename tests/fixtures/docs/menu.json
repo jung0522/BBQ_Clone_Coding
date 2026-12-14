@@ -1,7 +1,71 @@
 {
   "note": "테스트용 데이터",
   "menus": [
-    {"category": "치킨", "name": "테스트치킨", "price": 20000, "weight": "10호", "origin": "닭고기 국내산", "calorie": 250, "allergy": "밀, 대두", "feature": "테스트용 메뉴", "tags": ["후라이드"]}
+    {
+      "category": "치킨",
+      "name": "테스트치킨",
+      "price": 20000,
+      "weight": "10호",
+      "origin": "닭고기 국내산",
+      "calorie": 250,
+      "allergy": "밀, 대두",
+      "feature": "테스트용 메뉴",
+      "tags": [
+        "후라이드"
+      ],
+      "event": "테스트 굿즈 증정",
+      "options": [
+        {
+          "title": "부분육 선택",
+          "options": [
+            {
+              "name": "한마리",
+              "addPrice": 0
+            },
+            {
+              "name": "순살 변경",
+              "addPrice": 2000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "category": "사이드",
+      "name": "테스트볼",
+      "price": 5000,
+      "allergy": "",
+      "feature": "테스트용 사이드",
+      "tags": [
+        "사이드"
+      ]
+    }
   ],
-  "partOptions": {"menu": "테스트치킨", "options": [{"name": "순살 변경", "addPrice": 2000}]}
+  "partOptions": {
+    "menu": "테스트치킨",
+    "options": [
+      {
+        "name": "순살 변경",
+        "addPrice": 2000
+      }
+    ]
+  },
+  "tagGuides": [
+    {
+      "tag": "후라이드",
+      "title": "후라이드 메뉴",
+      "description": "테스트 설명"
+    },
+    {
+      "tag": "없는태그",
+      "title": "빈 목록",
+      "description": ""
+    },
+    {
+      "tag": "순살",
+      "title": "순살 메뉴",
+      "description": "",
+      "highlightOption": "순살 변경"
+    }
+  ]
 }

@@ -18,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from app.api.router import apiRouter
 from app.core.config import settings
 from app.core.swagger import getSwaggerOptions
-from app.services import ingest_service, inquiry_service
+from app.services import embedding_service, ingest_service, inquiry_service
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
@@ -32,6 +32,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     inquiry_service.initDatabase()
     if settings.embedOnStartup:
         result = await run_in_threadpool(ingest_service.buildVectorIndex)
+        # 인덱스가 최신이라 임베딩을 건너뛰어도, 첫 질문이 느리지 않도록 모델을 미리 올려 둔다.
+        await run_in_threadpool(embedding_service.getEmbeddingModel)
         logger.info("RAG 준비 완료 (청크 %d개, 새로 임베딩: %s)", result.chunkCount, result.isRebuilt)
     yield
 
