@@ -1,24 +1,51 @@
-"""FastAPI 애플리케이션 진입점."""
+"""FastAPI 애플리케이션 진입점.
+
+- /api/...      : REST API
+- /docs         : Swagger UI
+- /uploads/...  : 문의 첨부 이미지
+- /             : 채팅 화면 (frontend 폴더)
+"""
+
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.responses import RedirectResponse
+from fastapi.concurrency import run_in_threadpool
+from fastapi.staticfiles import StaticFiles
 
 from app.api.router import apiRouter
 from app.core.config import settings
 from app.core.swagger import getSwaggerOptions
+from app.services import ingest_service, inquiry_service
+
+FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s [%(name)s] %(message)s")
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """서버 시작 시 DB 테이블을 만들고, 문서를 임베딩해 Chroma DB에 적재한다."""
+    inquiry_service.initDatabase()
+    if settings.embedOnStartup:
+        result = await run_in_threadpool(ingest_service.buildVectorIndex)
+        logger.info("RAG 준비 완료 (청크 %d개, 새로 임베딩: %s)", result.chunkCount, result.isRebuilt)
+    yield
 
 
 def createApp() -> FastAPI:
-    app = FastAPI(**getSwaggerOptions(settings))
+    app = FastAPI(**getSwaggerOptions(settings), lifespan=lifespan)
     app.include_router(apiRouter, prefix=settings.apiPrefix)
 
-    if settings.swaggerEnabled:
+    uploadDir = Path(settings.uploadDir)
+    uploadDir.mkdir(parents=True, exist_ok=True)
+    app.mount(inquiry_service.UPLOAD_URL_PREFIX, StaticFiles(directory=uploadDir), name="uploads")
 
-        @app.get("/", include_in_schema=False)
-        def redirectToDocs() -> RedirectResponse:
-            """루트(/)로 접속하면 Swagger UI로 이동한다."""
-            return RedirectResponse(url=settings.docsUrl)
-
+    # 마지막에 마운트해야 /api, /docs 경로를 가리지 않는다.
+    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
     return app
 
 

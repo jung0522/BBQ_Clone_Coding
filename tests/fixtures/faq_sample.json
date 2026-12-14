@@ -1,0 +1,17 @@
+{
+  "categories": [
+    {
+      "categoryId": "delivery",
+      "name": "배달 문의",
+      "icon": "🛵",
+      "items": [
+        {
+          "faqId": "delivery-01",
+          "keyword": "배달 지연",
+          "question": "배달이 늦어요.",
+          "answer": "테스트용 고정 답변입니다."
+        }
+      ]
+    }
+  ]
+}

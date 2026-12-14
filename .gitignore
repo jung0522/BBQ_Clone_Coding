@@ -12,8 +12,15 @@ venv/
 .ruff_cache/
 *.egg-info/
 
-# Vector DB 데이터
-data/vector_db/
+# 데이터: 임베딩 문서·FAQ·Chroma DB·문의 DB·첨부 이미지는 GitHub에 올리지 않음
+/data/*
+!/data/.gitkeep
+*.db
+*.sqlite3
+
+# 비밀 키 파일
+*.pem
+*.key
 
 # IDE / OS
 .vscode/

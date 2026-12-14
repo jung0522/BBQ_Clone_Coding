@@ -16,14 +16,19 @@ BBQ앱 '문의하기'를 고도화하는 **단계형 AI 상담 챗봇** API입�
 
 | 단계 | 방식 | API |
 | --- | --- | --- |
-| 1 | FAQ 키워드 선택 → 즉시 답변 | `GET /api/chat/faqs` |
-| 2 | 해결이 안 되면 → 자연어 질문 (RAG) | `POST /api/chat/ask` |
-| 3 | 계속 미해결 → 상담원 연결 | `POST /api/chat/handoff` |
+| 1 | FAQ 유형·키워드 버튼 → 고정 답변 | `GET /api/chat/faqs`, `GET /api/chat/faqs/{faqId}` |
+| 2 | 직접 질문하기 → 문서 검색(RAG) + LLM 답변 | `POST /api/chat/ask` |
+| 3 | 계속 미해결 → 1:1 문의하기 (이미지 첨부) | `GET·POST /api/inquiries` |
+
+- 임베딩: Hugging Face `jhgan/ko-sroberta-multitask` · 벡터 DB: Chroma · LLM: OpenAI
+- 채팅 화면: [/](/) (서버 루트)
 """
 
 OPENAPI_TAGS: list[dict[str, Any]] = [
     {"name": "health", "description": "서버 상태 확인"},
-    {"name": "chat", "description": "단계형 상담 챗봇 (FAQ → RAG → 상담원 연결)"},
+    {"name": "chat", "description": "단계형 상담 챗봇 (FAQ 고정 답변 → RAG 답변)"},
+    {"name": "inquiry", "description": "1:1 문의하기 (문의 내역 · 글쓰기 · 이미지 첨부)"},
+    {"name": "rag", "description": "임베딩 인덱스 상태 확인 · 재임베딩 (로컬 개발용)"},
 ]
 
 SWAGGER_UI_PARAMETERS: dict[str, Any] = {
